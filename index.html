@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>학생 맞춤형 수업 설계 체크리스트 v3 (LLM 프롬프트 생성)</title>
+    <style>
+        body { font-family: 'Malgun Gothic', sans-serif; line-height: 1.6; margin: 0 auto; max-width: 800px; padding: 20px; background-color: #f9f9f9; }
+        h1, h2 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .category { background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; padding: 20px; }
+        .item { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #ecf0f1; padding-bottom: 15px; }
+        .item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .item-title { font-weight: bold; color: #34495e; width: 150px; }
+        .item-input { flex: 1; display: flex; align-items: center; gap: 10px; }
+        .item-input label { cursor: pointer; }
+        .memo-input { width: 100%; padding: 8px; border: 1px solid #bdc3c7; border-radius: 4px; margin-top: 5px; font-size: 14px; }
+        .student-info { display: flex; gap: 15px; align-items: center; margin-bottom: 20px; }
+        .student-info input { padding: 8px; border: 1px solid #bdc3c7; border-radius: 4px; }
+        .btn-container { text-align: center; margin-top: 30px; gap: 10px; display: flex; flex-wrap:wrap; justify-content: center; }
+        button { background-color: #3498db; color: white; border: none; padding: 12px 25px; font-size: 16px; border-radius: 5px; cursor: pointer; transition: background-color 0.3s; margin: 5px; }
+        button:hover { background-color: #2980b9; }
+        button.reset { background-color: #e74c3c; }
+        button.reset:hover { background-color: #c0392b; }
+        button.print { background-color: #2ecc71; }
+        button.print:hover { background-color: #27ae60; }
+        button.llm { background-color: #9b59b6; }
+        button.llm:hover { background-color: #8e44ad; }
+        #result-area, #llm-prompt-area { background-color: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-top: 20px; display: none; }
+        #llm-prompt-area h3 { margin-top: 0; }
+        #llm-prompt-box { width: 98%; min-height: 200px; padding: 10px; font-family: monospace; background-color: #f0f0f0; border: 1px solid #ccc; border-radius: 4px; white-space: pre-wrap; }
+        
+        .udl-tip-icon { cursor: pointer; font-size: 18px; margin-left: 8px; user-select: none; display: inline-block; transition: transform 0.2s; }
+        .udl-tip-icon:hover { transform: scale(1.2); }
+        .udl-tip { display: none; width: 100%; background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; margin-top: 10px; font-size: 14px; color: #495057; }
+        .udl-tip ul { padding-left: 20px; margin: 0; }
+        .udl-tip li { margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <h1>👨‍🏫 학생 맞춤형 수업 설계 체크리스트 v3</h1>
+    <p style="text-align:center; color: #555;">💡 아이콘을 클릭해 UDL 팁을 확인하고, LLM 분석 요청으로 종합 보고서 초안을 만드세요.</p>
+
+    <div id="input-form">
+        <div class="student-info category">
+            <label for="studentName"><b>학생 이름:</b></label>
+            <input type="text" id="studentName" placeholder="이름 입력">
+            <label for="checkDate"><b>관찰일:</b></label>
+            <input type="date" id="checkDate">
+        </div>
+        <div class="category">
+            <h2>🧠 1. 인지적 측면</h2>
+            <div class="item">
+                <div class="item-title">#사전지식 <span class="udl-tip-icon" onclick="toggleTip('tip1')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="knowledge" value="상">상</label><label><input type="radio" name="knowledge" value="중">중</label><label><input type="radio" name="knowledge" value="하">하</label></div>
+                <div class="udl-tip" id="tip1"><ul><li><b>(하)</b> KWL 차트, 마인드맵으로 학습할 내용을 미리 보여주고 관련 경험을 질문하여 배경지식을 활성화하세요.</li><li><b>(상)</b> 심화 질문을 던지거나, 다른 친구를 도와주는 '또래 교사' 역할을 부여하여 도전적인 과제를 제공하세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="구체적인 내용 메모...">
+            </div>
+            <div class="item">
+                <div class="item-title">#인지발달단계 <span class="udl-tip-icon" onclick="toggleTip('tip2')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="devStage" value="상">상</label><label><input type="radio" name="devStage" value="중">중</label><label><input type="radio" name="devStage" value="하">하</label></div>
+                <div class="udl-tip" id="tip2"><ul><li><b>(구체적 조작기)</b> 실제 사물이나 시각 자료, 조작 가능한 교구를 활용하여 구체적인 경험을 통해 개념을 학습하게 하세요.</li><li><b>(형식적 조작기)</b> 가설을 세우고 검증하는 토론, 추상적인 개념을 다루는 프로젝트 등 고차원적 사고를 요구하는 과제를 제시하세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="구체적 조작기, 형식적 조작기 등 발달 특성 메모...">
+            </div>
+            <div class="item">
+                <div class="item-title">#학습 양식/선호도 <span class="udl-tip-icon" onclick="toggleTip('tip3')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="style" value="시각">시각</label><label><input type="radio" name="style" value="청각">청각</label><label><input type="radio" name="style" value="운동">운동</label></div>
+                <div class="udl-tip" id="tip3"><ul><li>핵심 정보를 <b>다양한 방식(영상, 텍스트, 소리, 그림, 실제 활동 등)</b>으로 중복해서 제시하여 모든 학생이 접근할 수 있게 하세요.</li><li>과제를 제출할 때 글쓰기, 그림, 영상 제작, 발표 등 학생이 선호하는 방식으로 표현할 기회를 제공하세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="선호하는 학습 방식, 활동 메모...">
+            </div>
+            <div class="item">
+                <div class="item-title">#메타인지 <span class="udl-tip-icon" onclick="toggleTip('tip4')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="meta" value="상">상</label><label><input type="radio" name="meta" value="중">중</label><label><input type="radio" name="meta" value="하">하</label></div>
+                <div class="udl-tip" id="tip4"><ul><li>학습 목표를 함께 설정하고, 중간중간 진행 상황을 점검하는 체크리스트를 제공하세요.</li><li>과제가 끝난 후 '배운 점, 어려웠던 점, 다음 학습 계획' 등을 스스로 기록하는 학습 일지나 성찰 노트를 쓰게 하세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="학습 계획, 점검, 조절 능력 관련 메모...">
+            </div>
+        </div>
+        <div class="category">
+            <h2>❤️ 2. 정의적 측면</h2>
+            <div class="item">
+                <div class="item-title">#학습동기 <span class="udl-tip-icon" onclick="toggleTip('tip5')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="motivation" value="내재적">내재적</label><label><input type="radio" name="motivation" value="외재적">외재적</label><label><input type="radio" name="motivation" value="낮음">낮음</label></div>
+                <div class="udl-tip" id="tip5"><ul><li>학생의 실제 삶, 관심사와 연결된 학습 주제를 제시하여 '이걸 왜 배워야 하는지' 스스로 느끼게 하세요.</li><li>학습 과정이나 결과물에 대해 학생에게 선택권을 부여하여 자기주도성을 높여주세요. (예: 조사 주제, 발표 방식 선택)</li></ul></div>
+                <input type="text" class="memo-input" placeholder="흥미 분야, 동기 유발 요인 메모...">
+            </div>
+            <div class="item">
+                <div class="item-title">#자아효능감 <span class="udl-tip-icon" onclick="toggleTip('tip6')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="efficacy" value="상">상</label><label><input type="radio" name="efficacy" value="중">중</label><label><input type="radio" name="efficacy" value="하">하</label></div>
+                <div class="udl-tip" id="tip6"><ul><li>크고 어려운 과제는 여러 개의 작은 단계로 나누어 제시하여 작은 성공 경험을 자주 맛보게 하세요.</li><li>결과보다는 노력하는 과정과 성장한 부분을 구체적으로 칭찬하고 격려하는 피드백을 제공하세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="자신감, 과제 도전성 관련 메모...">
+            </div>
+            <div class="item">
+                <div class="item-title">#불안수준 <span class="udl-tip-icon" onclick="toggleTip('tip7')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="anxiety" value="상">상</label><label><input type="radio" name="anxiety" value="중">중</label><label><input type="radio" name="anxiety" value="하">하</label></div>
+                <div class="udl-tip" id="tip7"><ul><li>수업 절차와 평가 기준을 명확하게 안내하여 예측 가능한 학습 환경을 만드세요.</li><li>시간 제한이 있는 평가보다는 충분한 시간을 주거나, 여러 번 시도할 기회를 주는 등 유연한 평가 방식을 활용하세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="발표, 시험 등 특정 상황에서의 불안도 메모...">
+            </div>
+            <div class="item">
+                <div class="item-title">#학습태도 <span class="udl-tip-icon" onclick="toggleTip('tip8')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="attitude" value="적극적">적극적</label><label><input type="radio" name="attitude" value="보통">보통</label><label><input type="radio" name="attitude" value="소극적">소극적</label></div>
+                <div class="udl-tip" id="tip8"><ul><li>모든 학생의 의견이 존중받는 안전하고 긍정적인 교실 분위기를 조성하세요.</li><li>수업 규칙과 기대를 학생들과 함께 만들어 공동체 의식과 책임감을 길러주세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="수업 참여도, 과제 성실성 등 메모...">
+            </div>
+             <div class="item">
+                <div class="item-title">#교우관계 <span class="udl-tip-icon" onclick="toggleTip('tip9')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="peer" value="원만">원만</label><label><input type="radio" name="peer" value="보통">보통</label><label><input type="radio" name="peer" value="어려움">어려움</label></div>
+                <div class="udl-tip" id="tip9"><ul><li>짝 활동, 모둠 활동 시 교사가 의도적으로 다양한 구성의 모둠을 조직해주세요.</li><li>협동 학습 과제에 '기록 담당', '발표 담당' 등 명확한 역할을 부여하여 모두가 기여할 수 있는 구조를 만드세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="주로 어울리는 친구, 관계 특성 등 메모...">
+            </div>
+        </div>
+        <div class="category">
+            <h2>🤝 3. 개인·사회적 측면</h2>
+            <div class="item">
+                <div class="item-title">#문화적 배경 <span class="udl-tip-icon" onclick="toggleTip('tip10')">💡</span></div>
+                <div class="item-input"></div>
+                <div class="udl-tip" id="tip10"><ul><li>다양한 문화권의 인물, 역사, 예술 작품을 수업 자료로 활용하여 모든 학생이 자신의 배경과 연결점을 찾게 하세요.</li><li>학생의 가정에서 사용하는 언어나 문화를 존중하고, 수업 내용에 긍정적으로 통합할 기회를 만드세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="다문화 배경, 언어 등 고려사항 메모...">
+            </div>
+            <div class="item">
+                <div class="item-title">#SEL <span class="udl-tip-icon" onclick="toggleTip('tip11')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="sel" value="상">상</label><label><input type="radio" name="sel" value="중">중</label><label><input type="radio" name="sel" value="하">하</label></div>
+                <div class="udl-tip" id="tip11"><ul><li>수업 시작 전 '오늘의 기분 나누기', '감사한 일 이야기하기' 등 감정을 표현하고 인식하는 활동을 짧게 포함하세요.</li><li>갈등 상황을 다루는 역할극이나, 문학 작품 속 인물의 감정을 토론하며 공감 능력을 길러주세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="감정 조절, 공감 능력, 관계 형성 능력 등 메모...">
+            </div>
+            <div class="item">
+                <div class="item-title">#사회적 기술 <span class="udl-tip-icon" onclick="toggleTip('tip12')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="social" value="상">상</label><label><input type="radio" name="social" value="중">중</label><label><input type="radio" name="social" value="하">하</label></div>
+                <div class="udl-tip" id="tip12"><ul><li>모둠 활동 전 '다른 사람의 의견 경청하기', '도움 요청하기' 등 필요한 사회적 기술을 명시적으로 안내하고 연습시키세요.</li><li>프로젝트 학습을 통해 공동의 목표를 달성하며 자연스럽게 협업과 의사소통 능력을 기르게 하세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="협업, 의사소통, 리더십 등 관련 메모...">
+            </div>
+            <div class="item">
+                <div class="item-title">#학습 선호도 <span class="udl-tip-icon" onclick="toggleTip('tip13')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="preference" value="개별">개별</label><label><input type="radio" name="preference" value="모둠">모둠</label><label><input type="radio" name="preference" value="프로젝트">프로젝트</label></div>
+                <div class="udl-tip" id="tip13"><ul><li>한 차시 수업 안에 조용한 개별 활동, 활발한 모둠 토의 등 다양한 형태의 활동을 균형 있게 배치하세요.</li><li>'학습 메뉴판(Choice Boards)'을 제공하여, 필수 과제를 완수한 후 학생들이 자신의 흥미에 따라 추가 활동을 선택하게 하세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="선호하는 수업 방식, 활동 등 메모...">
+            </div>
+            <div class="item">
+                <div class="item-title">#가정환경/지원 <span class="udl-tip-icon" onclick="toggleTip('tip14')">💡</span></div>
+                <div class="item-input"><label><input type="radio" name="support" value="상">상</label><label><input type="radio" name="support" value="중">중</label><label><input type="radio" name="support" value="하">하</label></div>
+                <div class="udl-tip" id="tip14"><ul><li>가정에서 별도의 준비물이 필요 없는 과제를 내거나, 학교에서 필요한 자료를 모두 제공하여 학습 격차를 줄이세요.</li><li>학급 알림장 앱, 정기적인 문자 등을 통해 가정과 꾸준히 소통하며 학생의 긍정적인 변화와 성장 과정을 공유하세요.</li></ul></div>
+                <input type="text" class="memo-input" placeholder="학습에 대한 가정의 지지, 기대 수준 등 메모...">
+            </div>
+        </div>
+    </div>
+    
+    <div class="btn-container">
+        <button onclick="generateReport()">결과 생성</button>
+        <button onclick="window.print()" class="print">결과 인쇄</button>
+        <button onclick="generateLLMPrompt()" class="llm">LLM 종합 분석 요청 🚀</button>
+        <button onclick="resetForm()" class="reset">새로 작성</button>
+    </div>
+    
+    <div id="result-area"></div>
+    <div id="llm-prompt-area">
+        <h3>🤖 LLM 맞춤 프롬프트가 생성되었습니다.</h3>
+        <p>아래 내용을 복사하여 Gemini, ChatGPT 등 AI에 붙여넣고 질문해보세요. <br><strong>(※ 제출 전 이름 등 민감한 개인정보는 수정하거나 삭제하세요.)</strong></p>
+        <textarea id="llm-prompt-box" readonly></textarea>
+    </div>
+
+    <script>
+        function toggleTip(tipId) { /* ... 이전과 동일 ... */ 
+            const tipElement = document.getElementById(tipId);
+            if (tipElement.style.display === 'block') { tipElement.style.display = 'none'; } 
+            else { tipElement.style.display = 'block'; }
+        }
+
+        function generateReport() { /* ... 이전과 동일 ... */ 
+            const studentName = document.getElementById('studentName').value || '아무개';
+            const checkDate = document.getElementById('checkDate').value || new Date().toISOString().slice(0, 10);
+            let report = `<h2>[${studentName}] 학생 관찰 결과 (${checkDate})</h2>`;
+            const categories = document.querySelectorAll('.category');
+            categories.forEach(category => {
+                const categoryTitle = category.querySelector('h2');
+                if (!categoryTitle) return;
+                report += `<h3>${categoryTitle.innerHTML}</h3><ul>`;
+                const items = category.querySelectorAll('.item');
+                items.forEach(item => {
+                    const title = item.querySelector('.item-title').innerText.replace('💡','').trim();
+                    let value = '선택 안 함';
+                    const radioButtons = item.querySelectorAll('input[type="radio"]');
+                    if(radioButtons.length > 0) {
+                       const checkedRadio = item.querySelector('input[type="radio"]:checked');
+                       if (checkedRadio) { value = checkedRadio.value; }
+                    } else { value = '메모 참고'; }
+                    const memo = item.querySelector('.memo-input').value;
+                    report += `<li><strong>${title}:</strong> ${value}`;
+                    if (memo) { report += ` | <small><em>메모: ${memo}</em></small>`; }
+                    report += `</li>`;
+                });
+                report += `</ul>`;
+            });
+            const resultArea = document.getElementById('result-area');
+            resultArea.innerHTML = report;
+            resultArea.style.display = 'block';
+            document.getElementById('llm-prompt-area').style.display = 'none';
+            resultArea.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetForm() { /* ... 이전과 동일 ... */ 
+            if (confirm('작성한 모든 내용이 지워집니다. 새로 작성하시겠습니까?')) {
+                document.getElementById('input-form').reset();
+                document.getElementById('studentName').value = '';
+                document.getElementById('checkDate').value = '';
+                const resultArea = document.getElementById('result-area');
+                const llmArea = document.getElementById('llm-prompt-area');
+                resultArea.innerHTML = '';
+                resultArea.style.display = 'none';
+                llmArea.style.display = 'none';
+                const allTips = document.querySelectorAll('.udl-tip');
+                allTips.forEach(tip => tip.style.display = 'none');
+                window.scrollTo(0, 0);
+            }
+        }
+        
+        document.getElementById('checkDate').valueAsDate = new Date();
+
+        // --- 새로 추가된 LLM 프롬프트 생성 함수 ---
+        function generateLLMPrompt() {
+            const studentName = document.getElementById('studentName').value || '[학생 이름]';
+            let promptText = `당신은 학생 개개인의 특성을 깊이 이해하고 맞춤형 교육 솔루션을 제공하는 유능한 초등학교 교사입니다.\n\n`;
+            promptText += `아래는 '${studentName}' 학생에 대한 관찰 기록입니다. 이 기록을 바탕으로, 학생의 현재 상황을 종합적으로 분석하고, 강점과 약점을 구분하여 서술한 뒤, 이 학생의 성장을 돕기 위한 구체적인 수업 전략과 생활 지도 방안을 단계별로 제안해주세요. 문서는 다른 선생님이나 학부모님이 쉽게 이해할 수 있도록 전문적이면서도 따뜻한 어조로 작성해주세요.\n\n`;
+            promptText += `--- 학생 관찰 기록 ---\n`;
+
+            const items = document.querySelectorAll('.item');
+            items.forEach(item => {
+                const title = item.querySelector('.item-title').innerText.replace('💡','').trim();
+                let value = '';
+                const checkedRadio = item.querySelector('input[type="radio"]:checked');
+                if (checkedRadio) {
+                    value = checkedRadio.value;
+                }
+                const memo = item.querySelector('.memo-input').value;
+
+                if (value || memo) {
+                    promptText += `- ${title}: ${value}`;
+                    if (memo) {
+                        promptText += ` (메모: ${memo})`;
+                    }
+                    promptText += `\n`;
+                }
+            });
+            promptText += `--- 여기까지 ---\n\n`;
+            promptText += `위 내용을 바탕으로 다음 형식에 맞춰 종합 분석 보고서를 작성해주세요:\n\n1.  **종합 분석**: 학생의 인지적, 정의적, 사회적 특성을 통합적으로 해석해주세요.\n2.  **강점 및 잠재력**: 학생이 가진 긍정적인 측면과 발전 가능성을 서술해주세요.\n3.  **지원이 필요한 부분**: 학생이 어려움을 겪는 부분과 교사의 도움이 필요한 지점을 명확히 설명해주세요.\n4.  **구체적인 지도 방안 제안**:\n    - **수업 전략:** 내일 수업부터 바로 적용할 수 있는 구체적인 활동이나 발문 2~3가지를 제안해주세요.\n    - **생활 및 관계 지도:** 긍정적인 교우 관계와 학교 생활 적응을 돕기 위한 방안을 제안해주세요.`;
+            
+            const llmPromptBox = document.getElementById('llm-prompt-box');
+            llmPromptBox.value = promptText;
+            
+            const llmArea = document.getElementById('llm-prompt-area');
+            llmArea.style.display = 'block';
+            document.getElementById('result-area').style.display = 'none';
+            llmArea.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
